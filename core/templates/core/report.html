@@ -1,0 +1,36 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="max-w-lg mx-auto bg-white p-8 rounded-lg shadow-md mt-6">
+    <h2 class="text-2xl font-bold mb-6 text-blue-900 border-b pb-2">Report an Item</h2>
+    
+    <!-- 'enctype' is CRITICAL here. It allows the form to send image files. -->
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+        {% csrf_token %}
+        
+        <!-- Loop through fields to make them look nice with Tailwind -->
+        {% for field in form %}
+        <div class="flex flex-col">
+            <label class="font-semibold text-gray-700 text-sm mb-1">{{ field.label }}</label>
+            
+            <!-- This renders the input box -->
+            <div class="p-2 border border-gray-300 rounded focus-within:ring-2 focus-within:ring-blue-500">
+                {{ field }}
+            </div>
+
+            {% if field.help_text %}
+            <p class="text-xs text-gray-500 mt-1">{{ field.help_text }}</p>
+            {% endif %}
+            
+            {% for error in field.errors %}
+            <p class="text-xs text-red-500 mt-1">{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 px-4 rounded-lg transition duration-200 mt-4">
+            Submit Report
+        </button>
+    </form>
+</div>
+{% endblock %}

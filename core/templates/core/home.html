@@ -1,0 +1,73 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="text-center py-6">
+    <h1 class="text-3xl font-bold text-gray-800 mb-1">Mila Kya? (Found Something?)</h1>
+    <p class="text-sm text-gray-600">Check the recent lost and found items at FoT.</p>
+</div>
+
+<!-- Changed grid-cols to make cards smaller and fit more per row -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    {% for item in items %}
+    <div class="bg-white rounded-lg shadow-sm overflow-hidden border hover:shadow-md transition duration-200 flex flex-col 
+        {% if item.is_solved %}opacity-60 grayscale{% endif %}">
+        
+        <!-- Image Section (Reduced height to h-32) -->
+        <div class="relative">
+            {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.title }}" class="w-full h-32 object-cover">
+            {% else %}
+                <div class="w-full h-32 bg-gray-100 flex items-center justify-center text-gray-400 text-xs">
+                    No Image
+                </div>
+            {% endif %}
+
+            <!-- Badge Logic -->
+            <div class="absolute top-2 right-2">
+                {% if item.is_solved %}
+                     <span class="text-[10px] font-bold uppercase px-2 py-1 rounded bg-black text-white shadow">
+                        SOLVED
+                    </span>
+                {% else %}
+                    <span class="text-[10px] font-bold uppercase px-2 py-1 rounded shadow
+                        {% if item.item_type == 'lost' %}bg-red-500 text-white{% else %}bg-green-500 text-white{% endif %}">
+                        {{ item.get_item_type_display }}
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="p-3 flex-grow">
+            <span class="text-[10px] text-gray-400 block mb-1">{{ item.created_at|date:"d M" }} • {{ item.location }}</span>
+            <h3 class="text-sm font-bold text-gray-800 leading-tight mb-1">{{ item.title }}</h3>
+            
+            {% if item.is_solved %}
+                <div class="bg-gray-100 p-2 rounded mt-2 text-xs">
+                    <p class="font-bold text-gray-600">Solved:</p>
+                    <p class="text-gray-500 truncate">{{ item.solved_by }}</p>
+                </div>
+            {% else %}
+                 <p class="text-xs text-gray-500 mb-2 line-clamp-2">{{ item.description }}</p>
+                 <p class="text-xs font-medium text-blue-800">📞 {{ item.contact_info }}</p>
+            {% endif %}
+        </div>
+        
+        <!-- Action Button (Only if NOT solved) -->
+        {% if not item.is_solved %}
+        <div class="border-t">
+            <a href="{% url 'mark_resolved' item.pk %}" class="block w-full text-center bg-gray-50 hover:bg-green-50 text-gray-500 hover:text-green-700 text-xs font-semibold py-2 transition">
+                ✓ Mark Resolved
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-10">
+        <p class="text-gray-500">No items reported yet.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}
